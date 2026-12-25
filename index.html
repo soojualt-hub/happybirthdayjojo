@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Happy Birthday JoJo</title>
 <meta name="claude:search" content="A birthday greeting page for JoJo. Blow out the cake candles with your microphone or a tap, then see an 18th birthday portrait and scroll to a sunflower-framed bridge photo.">
-<link href="https://fonts.googleapis.com/css2?family=Damion&family=Great+Vibes&family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Damion&family=Great+Vibes&family=Quicksand:wght@500;700&family=Cedarville+Cursive&family=EB+Garamond&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css"></head><body>
 <div id="land">
 <h2 id="title">Blow Out The Candles</h2>
@@ -23,5 +23,14 @@
 <section><img class="bg" src="bridge.webp" alt="JoJo in a blue gown on a hanging bridge">
 <svg class="vine" aria-hidden="true"></svg>
 <p class="wish">Keep blooming, JoJo. Happy 18th!</p></section>
+<section id="mail"><h2>Letters for You</h2><p class="tap">Tap an envelope to open it</p><div id="drops"></div></section>
 </main>
-<script src="script.js"></script></body></html>
+<div id="reader" role="dialog" aria-modal="true" aria-label="Letter" hidden>
+<button id="shut" aria-label="Close letter">×</button>
+<article class="sheet">
+<svg class="post" viewBox="0 0 260 150" aria-hidden="true"></svg>
+<p class="dear">Dear JoJo,</p>
+<p id="body"></p>
+<p class="sign">Sincerely,<br><span id="who"></span></p>
+</article></div>
+<script src="letters.js"></script><script src="script.js"></script></body></html>

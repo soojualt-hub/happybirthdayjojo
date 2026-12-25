@@ -83,4 +83,53 @@ function drawVine(){seed=11;const w=vine.clientWidth,h=vine.clientHeight,u=Math.
 drawVine();addEventListener('resize',drawVine);
 // sunflowers falling behind the cake
 for(let i=0;i<16;i++){const s=rnd(24,58);
- $('land').insertAdjacentHTML('afterbegin',`<svg class="fall" viewBox="-110 -110 220 220" aria-hidden="true" style="left:${(i%8+rnd(0,.8))*12.5}%;width:${s}px;animation-duration:${rnd(6,12)}s;animation-delay:-${rnd(0,12)}s">${flower(0,0,100)}</svg>`)}
+ $('land').insertAdjacentHTML('afterbegin',`<svg class="fall" viewBox="-110 -110 220 220" aria-hidden="true" style="left:${(i%8+rnd(0,.8))*12.5}%;width:${s}px;animation-duration:${rnd(6,12)}s;animation-delay:-${rnd(0,12)}s">${flower(0,0,100)}</svg>`)}// ---- letters page: falling envelopes ----
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const letters=typeof LETTERS==='undefined'?[]:LETTERS;
+// cream card with a navy ribbon border and bow, sender's name at the bottom
+function envelope(name){const n=String(name).toUpperCase(),fit=n.length>18?' textLength="230" lengthAdjust="spacingAndGlyphs"':'';
+ return `<svg viewBox="0 0 320 230" aria-hidden="true"><rect width="320" height="230" fill="#fdfcf8"/>
+ <g fill="none" stroke="#1b2a66" stroke-linecap="round" stroke-linejoin="round">
+ <path stroke-width="4" d="M160 34C118 36 90 27 38 32Q16 31 17 55C21 98 13 137 19 184Q18 208 44 204C100 199 134 211 182 205S250 202 282 205Q306 206 302 181C298 137 307 98 301 52Q302 29 278 33C232 37 204 29 160 34"/>
+ <path stroke-width="3.5" d="M160 34C143 14 122 16 126 28S148 37 160 34C174 13 197 15 194 28S172 38 160 34M159 36Q157 55 141 65M162 36Q164 54 178 66"/></g>
+ <circle cx="160" cy="34" r="4.5" fill="#1b2a66"/>
+ <text x="160" y="182" text-anchor="middle" fill="#1b2a66" font-family="'EB Garamond',serif" font-size="18" letter-spacing="2"${fit}>${esc(n)}</text></svg>`}
+const drops=$('drops');
+function dropMail(){drops.innerHTML='';
+ const w=innerWidth,lanes=Math.max(2,Math.min(5,Math.floor(w/200))),size=Math.min(190,w/lanes-14),
+  rows=Math.max(2,Math.ceil(letters.length/lanes)),time=Math.max(14,rows*6);
+ // if there are only a few letters, each one falls more than once so the page never looks empty
+ const count=letters.length?Math.max(letters.length,lanes*2):0;
+ for(let i=0;i<count;i++){const l=letters[i%letters.length],lane=i%lanes,row=Math.floor(i/lanes),
+   b=document.createElement('button');
+  b.className='env';b.setAttribute('aria-label','Open letter from '+l.from);b.innerHTML=envelope(l.from);
+  b.style.cssText=`left:${(lane+.5)*100/lanes}%;width:${size}px;animation-duration:${time}s;animation-delay:-${((row+lane*.45)/rows*time)%time}s`;
+  // without motion, show each letter only once
+  if(i>=letters.length&&matchMedia('(prefers-reduced-motion:reduce)').matches)break;
+  b.onclick=()=>openLetter(l,b);drops.append(b)}}
+// open a letter: background fades to black, then the letter fades in
+const reader=$('reader');let opener,closing;
+function postage(name){const from=esc(name);
+ return `<rect width="260" height="150" fill="#f4efdf"/>
+ <rect x="204" y="12" width="44" height="52" fill="#2f4f8f" stroke="#fff" stroke-width="4" stroke-dasharray="4 3"/>
+ <g transform="translate(226 38) scale(.17)">${flower(0,0,100)}</g>
+ <g fill="none" stroke="#333" stroke-width="1.5" opacity=".65"><circle cx="170" cy="36" r="24"/><path d="M188 26q12-6 24 0t24 0t20 0M190 36q12-6 24 0t24 0t18 0M188 46q12-6 24 0t24 0t20 0"/></g>
+ <g fill="#333" opacity=".8" font-family="Quicksand,sans-serif" font-weight="700" font-size="9" text-anchor="middle"><text x="170" y="34">HAPPY</text><text x="170" y="45">18TH</text></g>
+ <g fill="#2b3f9e" font-family="'Cedarville Cursive',cursive"><text x="14" y="28" font-size="13"${name.length>14?' textLength="125" lengthAdjust="spacingAndGlyphs"':''}>${from}</text>
+ <text x="70" y="96" font-size="24">To JoJo</text><text x="88" y="125" font-size="17">Birthday Girl</text></g>`}
+function openLetter(l,from){clearTimeout(closing);opener=from;
+ $('body').textContent=l.message;$('who').textContent=l.from;
+ reader.querySelector('.post').innerHTML=postage(String(l.from));
+ reader.hidden=false;reader.scrollTop=0;document.body.classList.add('reading');
+ reader.offsetWidth; // lets the fade start from the beginning
+ reader.classList.add('show');$('shut').focus({preventScroll:true})}
+function closeLetter(){reader.classList.remove('show');document.body.classList.remove('reading');
+ closing=setTimeout(()=>{reader.hidden=true;if(opener)opener.focus({preventScroll:true})},500)}
+$('shut').onclick=closeLetter;
+reader.onclick=e=>{if(e.target===reader)closeLetter()};
+addEventListener('keydown',e=>{if(reader.hidden)return;
+ if(e.key==='Escape')closeLetter();
+ if(e.key==='Tab'){e.preventDefault();$('shut').focus()}});
+dropMail();
+let mailWidth=innerWidth; // phones fire resize while scrolling, so only redo on a width change
+addEventListener('resize',()=>{if(innerWidth!==mailWidth){mailWidth=innerWidth;dropMail()}});

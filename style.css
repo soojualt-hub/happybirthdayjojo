@@ -45,4 +45,28 @@ section:nth-of-type(2)::before{background:linear-gradient(#000,#0000)}
 .art{overflow:visible}.art text{fill:#4a4330}
 .star{color:#f4cc5c}
 @keyframes glow{from{opacity:.35;scale:.75;text-shadow:0 0 2px #ffd76a}to{opacity:1;scale:1.1;text-shadow:0 0 8px #fff2b0,0 0 18px #ffc21c,0 0 32px #ff9d00}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}/* ---- letters page ---- */
+#mail{height:100vh;height:100svh;background:linear-gradient(#0b1a3d,#000 30%,#000 75%,#0b1a3d)}
+#mail h2{position:relative;z-index:2;font:400 clamp(2.4rem,8vw,4.5rem) 'Great Vibes',cursive;text-align:center;color:#a9d4ff;text-shadow:0 2px 6px #000,0 0 14px #000,0 0 22px #2f7dff;padding:calc(3vh + env(safe-area-inset-top,0px)) 8px 0}
+.tap{position:relative;z-index:2;text-align:center;text-shadow:0 1px 4px #000,0 0 10px #000}
+#drops{position:absolute;inset:0}
+.env{position:absolute;top:0;translate:-50% 0;padding:0;border-radius:4px;background:none;line-height:0;animation:mail linear infinite}
+.env svg{width:100%;height:auto;filter:drop-shadow(0 6px 10px #0008)}
+.env:hover,.env:focus-visible{animation-play-state:paused;z-index:1}
+.env:focus-visible{outline:3px solid #f4cc5c;outline-offset:4px}
+@keyframes mail{0%{top:-25%;rotate:-6deg}50%{rotate:6deg}100%{top:105%;rotate:-6deg}}
+.reading .env,.reading .fall,.reading .star{animation-play-state:paused}
+body.reading{overflow:hidden}
+#reader{position:fixed;inset:0;z-index:10;overflow-y:auto;display:flex;padding:64px 16px 32px;background:#0000;transition:background .7s}
+#reader.show{background:#000}
+.sheet{position:relative;margin:auto;width:min(100%,520px);background:#fbf8ee;color:#2b3f9e;padding:110px clamp(20px,6vw,44px) 40px;box-shadow:0 0 40px #fff2;font:clamp(1.05rem,4.3vw,1.35rem)/2 'Cedarville Cursive',cursive;opacity:0;translate:0 24px;transition:opacity .4s,translate .4s}
+#reader.show .sheet{opacity:1;translate:0;transition:opacity 1s .6s,translate 1s .6s}
+.post{position:absolute;top:-30px;right:-8px;width:min(62%,260px);rotate:5deg;filter:drop-shadow(0 5px 8px #0007)}
+#body{white-space:pre-wrap;overflow-wrap:break-word;text-indent:2em}
+.sign{margin:24px 0 0 auto;width:fit-content;max-width:100%;overflow-wrap:break-word}
+#shut{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));right:14px;z-index:2;background:#fff2;color:#fff;font-size:1.5rem;padding:4px 15px}
+@media(prefers-reduced-motion:reduce){
+ #mail{height:auto;padding-bottom:40px}
+ #drops{position:static;display:flex;flex-wrap:wrap;justify-content:center;gap:20px;padding:30px 12px}
+ .env{position:static;translate:none}
+ #reader,.sheet{transition:none!important}}
