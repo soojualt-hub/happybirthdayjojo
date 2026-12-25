@@ -10,14 +10,24 @@ $('cake').onkeydown=e=>{if(e.key==='Enter'||e.key===' ')blowOut()};
 $('x').onclick=()=>$('ask').hidden=true;
 $('yes').onclick=async()=>{$('ask').hidden=true;
  try{ctx=new (window.AudioContext||window.webkitAudioContext)();
+  ctx.resume(); // must start during the tap, or iPhones keep it silent
   stream=await navigator.mediaDevices.getUserMedia({audio:{noiseSuppression:false,echoCancellation:false,autoGainControl:false}});
   if(done){stream.getTracks().forEach(t=>t.stop());return}
-  await ctx.resume();const a=ctx.createAnalyser();a.fftSize=1024;ctx.createMediaStreamSource(stream).connect(a);
-  const d=new Uint8Array(a.fftSize);let n=0;$('hint').textContent='Mic is on. Blow now!';
-  (function listen(){if(done)return;a.getByteTimeDomainData(d);
-   const v=Math.sqrt(d.reduce((s,y)=>s+(y-128)**2,0)/d.length);
-   n=v>28?n+1:0;n>8?blowOut():requestAnimationFrame(listen)})();
- }catch(e){$('hint').textContent='Mic unavailable. Tap the cake to blow.'}};
+  await ctx.resume();const a=ctx.createAnalyser();a.fftSize=2048;ctx.createMediaStreamSource(stream).connect(a);
+  const d=new Float32Array(a.fftSize);let floor=1,held=0,start=0,last=0;
+  $('hint').textContent='Getting the mic ready…';
+  requestAnimationFrame(function listen(now){if(done)return;a.getFloatTimeDomainData(d);
+   const v=Math.sqrt(d.reduce((s,y)=>s+y*y,0)/d.length);
+   start=start||now;const dt=Math.min(now-(last||now),50);last=now;
+   if(now-start<600){floor=Math.min(floor,v)} // learn how quiet the room is
+   else{const need=Math.max(.035,Math.min(floor,.04)*3);
+    held=Math.max(0,held+(v>need?dt:-dt/2));
+    const level=Math.min(10,Math.round(v/need*7));
+    $('hint').textContent='Blow now! '+'●'.repeat(level)+'○'.repeat(10-level);
+    $('c').style.opacity=1-Math.min(.5,held/400);
+    if(held>200){$('c').style.opacity=1;blowOut();return}}
+   requestAnimationFrame(listen)});
+ }catch(e){$('hint').textContent='Mic is blocked here. Allow it in your browser, or tap the cake.'}};
 // fade each page in and out with scrolling
 const pages=document.querySelectorAll('main>section');
 function fade(){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
