@@ -17,4 +17,18 @@ Enjoy your special day, and make lots of beautiful memories. Once again, happy b
 Keep blooming. I'm always cheering for you.`
   },
 
+  {
+    from: "Nana",
+    message: `Happy 18th Birthday, ate jojo!
+
+Hi, Ateee! It's me, Nana, sending you hugs from heaven. I'm sorry wala ko dira to celebrate with you, wala na ko makabantay sa imo kag manggigila pareho sang una. I wish I could be there to hug you one more time.
+
+I'm forever grateful nga ikaw ang naging ate ko. Thank you for loving me, taking care of me, and always being there when I was still with you. I wish you a lifetime of happiness, strength, and blessings.
+
+Enjoy your special day, Ate! Please know that I miss you and love you always. If only I could come home for one day just to hug you.
+
+I love youuu, Ate Jojo! Happy 18th!
+
+Love, your little Nana. 🕊️🤍`
+  },
 ];
