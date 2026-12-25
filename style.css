@@ -1,0 +1,48 @@
+*{box-sizing:border-box;margin:0}body{background:#000;color:#fff;font-family:Quicksand,sans-serif}
+button{font:700 1rem Quicksand,sans-serif;border:0;border-radius:99px;padding:12px 24px;cursor:pointer}
+#land{position:fixed;inset:0;z-index:5;background:#8e9cc4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;transition:opacity 1s}
+#land.gone{opacity:0;pointer-events:none;visibility:hidden;transition:opacity 1s,visibility 0s 1s}
+#cake{width:min(90vw,440px,75vh);cursor:pointer}
+.flame{transform-box:fill-box;transform-origin:50% 100%;animation:fl .35s infinite alternate;filter:drop-shadow(0 0 7px #ffb300);transition:opacity .4s,scale .4s}
+@keyframes fl{to{transform:scale(.9,1.12) rotate(4deg)}}
+.out .flame{opacity:0;scale:.1}
+.smoke{opacity:0}.out .smoke{animation:sm 2s ease-out}
+@keyframes sm{20%{opacity:.8}to{opacity:0;transform:translateY(-45px)}}
+#blow{fill:#fff;font:700 34px Quicksand,sans-serif;filter:drop-shadow(0 0 8px #ff2f6d)}
+#ask{position:fixed;inset:0;background:#0008;display:grid;place-items:center;padding:24px}
+#ask>div{position:relative;background:#fff;color:#27304d;border-radius:22px;padding:34px 26px 26px;max-width:340px;text-align:center}
+#ask p{margin:0 0 20px;line-height:1.5}#ask button{background:#d9376e;color:#fff}
+#ask #x{position:absolute;top:8px;right:8px;background:none;color:#27304d;padding:6px 12px;font-size:1.4rem}
+[hidden]{display:none!important}
+section{position:relative;min-height:100vh;min-height:100svh;overflow:hidden}
+h1,.wish{font-family:'Great Vibes',cursive;font-weight:400;text-align:center}
+h1{position:relative;z-index:2;color:#f1d58a;font-size:clamp(2.6rem,9vw,5.5rem);padding:calc(3vh + env(safe-area-inset-top,0px)) 8px 0}
+.art{position:absolute;bottom:0;left:50%;translate:-50%;width:min(100vw,72svh);height:auto}
+.art text{font:700px Damion,cursive;fill:#4a4330;text-anchor:middle}
+.star{position:absolute;color:#f4cc5c;font-size:2.2rem;animation:glow 1.8s ease-in-out infinite alternate}
+@keyframes glow{from{opacity:.35;scale:.75;text-shadow:0 0 2px #ffd76a}to{opacity:1;scale:1.1;text-shadow:0 0 8px #fff2b0,0 0 18px #ffc21c,0 0 32px #ff9d00}}
+.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:31% center}
+.wish{position:absolute;bottom:0;left:0;right:0;padding:60px 20px calc(28px + env(safe-area-inset-bottom,0px));font-size:clamp(2rem,6vw,3.4rem)}
+.wish{z-index:2;padding-left:clamp(20px,16vw,300px);padding-right:clamp(20px,16vw,300px);text-shadow:0 2px 6px #000,0 0 18px #0c1b3f}
+body{background:#0b1a3d}
+section:first-child{background:linear-gradient(#0b1a3d,#1d4695 55%,#0b1a3d)}
+section:first-child::after,section:nth-of-type(2)::before,section:nth-of-type(2)::after{content:"";position:absolute;left:0;right:0;pointer-events:none;z-index:1}
+section:first-child::after{bottom:0;height:18%;background:linear-gradient(#0b1a3d00,#0b1a3d)}
+section:nth-of-type(2)::before{top:0;height:30%;background:linear-gradient(#0b1a3d,#0b1a3d00)}
+section:nth-of-type(2)::after{bottom:0;height:40%;background:linear-gradient(#0b1a3d00,#0b1a3dd9)}
+h1{color:#a9d4ff;text-shadow:0 0 18px #2f7dff}
+.art text{fill:#5b93e6}.star{color:#bfe0ff}
+@keyframes glow{from{opacity:.35;scale:.75}to{opacity:1;scale:1.1;text-shadow:0 0 8px #cfe6ff,0 0 20px #3d8bff}}
+.vine{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}
+.wish{z-index:3;color:#d6ebff;padding-bottom:calc(clamp(80px,15svh,140px) + env(safe-area-inset-bottom,0px));padding-left:18%;padding-right:18%;text-shadow:0 2px 6px #000,0 0 18px #1d4695}
+.fall{position:absolute;top:-70px;opacity:.85;pointer-events:none;animation:drop linear infinite}
+@keyframes drop{to{transform:translateY(calc(100vh + 140px)) rotate(360deg)}}
+#title,#cake,#hint{position:relative;z-index:1}
+.vine{filter:drop-shadow(0 3px 4px #0005)}
+section:first-child{background:#000}
+section:first-child::after{background:linear-gradient(#0000,#000)}
+section:nth-of-type(2)::before{background:linear-gradient(#000,#0000)}
+.art{overflow:visible}.art text{fill:#4a4330}
+.star{color:#f4cc5c}
+@keyframes glow{from{opacity:.35;scale:.75;text-shadow:0 0 2px #ffd76a}to{opacity:1;scale:1.1;text-shadow:0 0 8px #fff2b0,0 0 18px #ffc21c,0 0 32px #ff9d00}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
