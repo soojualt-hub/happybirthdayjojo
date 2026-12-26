@@ -48,38 +48,23 @@ const petals=(n,r,fill,off)=>Array.from({length:n},(_,i)=>{const l=r*rnd(.86,1.0
 const flower=(x,y,r)=>`<g transform="translate(${x} ${y}) scale(${r/100}) rotate(${rnd(0,360)})">${petals(18,100,'pb',10)}${petals(19,88,'pf',0)}<circle r="40" fill="#8a4a16"/><circle r="30" fill="none" stroke="#5a2c0c" stroke-width="13" stroke-dasharray="3 5"/><circle r="17" fill="#6b350f"/></g>`;
 const leaf=(x,y,a,l,c)=>`<g transform="translate(${x} ${y}) rotate(${a}) scale(${l/100})"><path d="M0 0C20-34 62-34 100 0C62 34 20 34 0 0" fill="${c}" opacity=".93"/><path d="M4 0H90M28 0L48-17M52 0L70-13M28 0L48 17M52 0L70 13" stroke="#3f6b60" stroke-width="2" fill="none" opacity=".6"/></g>`;
 const greens=['#6f9c7e','#87ab8d','#6d94a3','#94b4bd','#54836b'];
-// little sprigs: 0 gold berries, 1 gold outline leaves, 2 red berries
-const sprig=(x,y,a,s,t)=>{const c=['#d4a62a','#d4a62a','#b32434'][t];let g=`<path d="M0 0Q45-12 90 4" stroke="${t==2?'#6f9c7e':c}" stroke-width="2" fill="none"/>`;
- for(let i=1;i<6;i++){const px=i*17,d=i%2?-1:1;
-  g+=t==1?`<path transform="translate(${px} 0) rotate(${d*45})" d="M0 0C8-14 28-14 34 0C28 14 8 14 0 0" fill="none" stroke="${c}" stroke-width="2"/>`
-  :`<path d="M${px-8} -2Q${px} ${d*8} ${px+4} ${d*22}" stroke="${c}" stroke-width="1.5" fill="none"/><circle cx="${px+4}" cy="${d*22}" r="${rnd(3,6)}" fill="${c}"/>`}
- return `<g transform="translate(${x} ${y}) rotate(${a}) scale(${s})">${g}</g>`};
 const vine=document.querySelector('.vine');
-function drawVine(){seed=11;const w=vine.clientWidth,h=vine.clientHeight,u=Math.min(w,h,900)/400;
+// one continuous garland: up the left side, across the top, down the right side
+function drawVine(){seed=11;const w=vine.clientWidth,h=vine.clientHeight,u=Math.min(w,h,900)/400,m=22*u,c=70*u;
  vine.setAttribute('viewBox',`0 0 ${w} ${h}`);
- const stem=d=>`<path d="${d}" fill="none" stroke="#5f7f55" stroke-width="${3.5*u}" stroke-linecap="round"/>`;
- let stems=stem(`M${w} ${8*u}C${w*.8} ${40*u} ${w*.6} ${-8*u} ${w*.28} ${14*u}`)
-  +stem(`M${w-4*u} 0C${w-38*u} ${h*.2} ${w+6*u} ${h*.38} ${w-18*u} ${h*.68}`)
-  +stem(`M0 ${h*.64}C${30*u} ${h*.74} ${-6*u} ${h*.82} ${14*u} ${h*.9}`);
- // [x, y, flower radius]
- const spots=[[w-48*u,46*u,52*u],[w-118*u,20*u,33*u],[w-22*u,120*u,38*u],[w*.45,8*u,24*u],
-  [w-14*u,h*.34,28*u],[w-20*u,h*.6,21*u],[14*u,h*.73,27*u],[24*u,16*u,18*u]];
- let sp='',lv='',fl='';
- spots.forEach(([x,y,r])=>{const toMid=Math.atan2(h/2-y,w/2-x)*180/Math.PI;
-  for(let i=0;i<3;i++)sp+=sprig(x,y,toMid+rnd(-80,80),r/u/62*u*rnd(.8,1.1),(i+Math.floor(rnd(0,3)))%3);
-  for(let i=0;i<6;i++)lv+=leaf(x,y,rnd(0,360),r*rnd(1.25,1.75),greens[Math.floor(rnd(0,5))]);
-  fl+=flower(x,y,r)});
- [[.64,14],[.3,14]].forEach(([p,y])=>lv+=leaf(w*p,y*u,rnd(30,150),34*u,greens[1]));
- for(let i=1;i<6;i++)lv+=leaf(w-16*u,h*i*.11+rnd(-15,15),rnd(100,260),rnd(24,38)*u,greens[i%5]);
- for(let i=0;i<14;i++)sp+=`<circle cx="${w-rnd(10,110)*u}" cy="${rnd(40,h*.55)}" r="${rnd(1,4)*u}" fill="#d4a62a"/>`;
- // extra softer flowers behind the vine, along the edges only
- let back='';
- for(let i=0;i<26;i++){const side=i%5,d=rnd(0,45)*u,t=rnd(0,1);
-  const [x,y]=side<2?[w-d,t*h*.9]:side==2?[w*(.35+.65*t),d]:side==3?[d,t*h]:[w*t,h-d*.6];
-  const r=rnd(14,30)*u;
-  for(let j=0;j<3;j++)back+=leaf(x,y,rnd(0,360),r*rnd(1.3,1.8),greens[Math.floor(rnd(0,5))]);
-  back+=flower(x,y,r)}
- vine.innerHTML=`<g opacity=".72">${back}</g>`+stems+sp+lv+fl}
+ const d=`M${m} ${h*.7}C0 ${h*.48} ${m*2} ${h*.28} ${m} ${c}Q${m} ${m} ${c} ${m}C${w*.35} 0 ${w*.65} ${m*2} ${w-c} ${m}Q${w-m} ${m} ${w-m} ${c}C${w-m*2} ${h*.28} ${w} ${h*.48} ${w-m} ${h*.72}`;
+ vine.innerHTML=`<path d="${d}" fill="none" stroke="#5f7f55" stroke-width="${4*u}" stroke-linecap="round"/>`;
+ const path=vine.firstChild,len=path.getTotalLength(),at=s=>path.getPointAtLength(Math.max(0,Math.min(len,s)));
+ const angle=s=>{const a=at(s-2),b=at(s+2);return Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI};
+ // leaves grow from the stem, alternating sides
+ let lv='',fl='';
+ for(let s=0,i=0;s<len;s+=15*u,i++){const p=at(s);
+  lv+=leaf(p.x,p.y,angle(s)+(i%2?48:-48),rnd(24,34)*u,greens[i%2])}
+ // flowers sit on the stem, biggest at the top right
+ for(let s=14*u;s<len-8*u;){const p=at(s),near=Math.exp(-Math.hypot(w-p.x,p.y)/(170*u)),r=(13+30*near)*u;
+  for(let i=0;i<3;i++)lv+=leaf(p.x,p.y,angle(s)+i*120+rnd(20,70),r*rnd(1.35,1.6),greens[i%3]);
+  fl+=flower(p.x,p.y,r);s+=r*1.9+8*u}
+ vine.innerHTML+=lv+fl}
 drawVine();addEventListener('resize',drawVine);
 // sunflowers falling behind the cake
 for(let i=0;i<16;i++){const s=rnd(24,58);
@@ -107,7 +92,7 @@ let nextLane,lanes,size;
 function drop(start=0){const l=nextLetter(),b=document.createElement('button'),time=random(9,14);
  b.className='env';b.setAttribute('aria-label','Open letter from '+l.from);b.innerHTML=envelope(l.from);
  b.style.cssText=`left:${(nextLane()+random(.4,.6))*100/lanes}%;width:${size*random(.85,1)}px;animation-duration:${time}s;animation-delay:-${start*time}s;--spin:${Math.random()<.5?-360:360}deg`;
- b.onclick=()=>openLetter(l,b);
+ b.onclick=()=>unlocked?openLetter(l,b):askPin(l,b);
  b.onanimationend=()=>{b.remove();drop()};
  drops.append(b)}
 function dropMail(){drops.innerHTML='';if(!letters.length)return;
@@ -137,6 +122,33 @@ function closeLetter(){reader.classList.remove('show');document.body.classList.r
  closing=setTimeout(()=>{reader.hidden=true;if(opener)opener.focus({preventScroll:true})},500)}
 $('shut').onclick=closeLetter;
 reader.onclick=e=>{if(e.target===reader)closeLetter()};
+// passcode: asked once, then every letter on this device stays unlocked
+const PIN='031107';
+let unlocked=false,typed='',wanted;
+try{unlocked=localStorage.getItem('jojo-unlocked')==='yes'}catch(e){}
+document.body.insertAdjacentHTML('beforeend',`<div id="lock" role="dialog" aria-modal="true" aria-label="Enter passcode" hidden><div class="pad">
+<p id="msg" aria-live="polite">Enter Passcode</p><div id="dots">${'<i></i>'.repeat(PIN.length)}</div>
+<div id="keys">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-k="${n}">${n}</button>`).join('')}<button class="txt" data-k="cancel">Cancel</button><button data-k="0">0</button><button class="txt" data-k="del">Delete</button></div></div></div>`);
+const lock=$('lock'),dots=$('dots');
+const showDots=()=>[...dots.children].forEach((d,i)=>d.className=i<typed.length?'on':'');
+function askPin(l,b){wanted=[l,b];typed='';showDots();$('msg').textContent='Enter Passcode';
+ lock.hidden=false;document.body.classList.add('reading');lock.querySelector('[data-k="1"]').focus({preventScroll:true})}
+function closePin(){lock.hidden=true;document.body.classList.remove('reading')}
+function press(k){
+ if(k==='cancel'){closePin();return}
+ if(k==='del')typed=typed.slice(0,-1);
+ else if(typed.length<PIN.length){typed+=k;$('msg').textContent='Enter Passcode'}
+ showDots();
+ if(typed.length<PIN.length)return;
+ if(typed===PIN){unlocked=true;try{localStorage.setItem('jojo-unlocked','yes')}catch(e){}
+  closePin();openLetter(...wanted)}
+ else{typed='';$('msg').textContent='Wrong passcode, try again';
+  dots.classList.remove('no');dots.offsetWidth;dots.classList.add('no');showDots()}}
+$('keys').onclick=e=>{const k=e.target.dataset.k;if(k)press(k)};
+addEventListener('keydown',e=>{if(lock.hidden)return;
+ if(/^[0-9]$/.test(e.key))press(e.key);
+ else if(e.key==='Backspace')press('del');
+ else if(e.key==='Escape')press('cancel')});
 addEventListener('keydown',e=>{if(reader.hidden)return;
  if(e.key==='Escape')closeLetter();
  if(e.key==='Tab'){e.preventDefault();$('shut').focus()}});

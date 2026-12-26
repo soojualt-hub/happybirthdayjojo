@@ -70,3 +70,15 @@ body.reading{overflow:hidden}
  #drops{position:static;display:flex;flex-wrap:wrap;justify-content:center;gap:20px;padding:30px 12px}
  .env{position:static;translate:none}
  #reader,.sheet{transition:none!important}}
+/* ---- passcode ---- */
+#lock{position:fixed;inset:0;z-index:9;background:#000e;display:flex;overflow-y:auto;padding:20px}
+.pad{margin:auto;text-align:center}
+#dots{display:flex;justify-content:center;gap:16px;margin:18px 0 28px}
+#dots i{width:14px;height:14px;border-radius:50%;border:1.5px solid #fff}
+#dots i.on{background:#fff}
+#dots.no{animation:no .4s}
+@keyframes no{25%,75%{translate:-12px 0}50%{translate:12px 0}}
+#keys{display:grid;grid-template-columns:repeat(3,72px);gap:14px 22px}
+#keys button{width:72px;height:72px;padding:0;border-radius:50%;background:#fff2;color:#fff;font-size:1.8rem;font-weight:500;touch-action:manipulation}
+#keys button:active{background:#fff6}
+#keys .txt{background:none;font-size:.95rem}
