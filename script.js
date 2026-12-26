@@ -4,7 +4,7 @@ let done=false,stream,ctx;
 function blowOut(){if(done)return;done=true;
  if(stream)stream.getTracks().forEach(t=>t.stop());if(ctx)ctx.close();
  $('cake').classList.add('out');$('blow').textContent='Yay!';$('hint').textContent='Make a wish…';
- setTimeout(()=>{$('land').classList.add('gone');scrollTo(0,0)},2600)}
+ setTimeout(()=>{$('land').classList.add('gone');document.querySelector('section').classList.add('pop');scrollTo(0,0)},2600)}
 $('cake').onclick=blowOut;
 $('cake').onkeydown=e=>{if(e.key==='Enter'||e.key===' ')blowOut()};
 $('x').onclick=()=>$('ask').hidden=true;
@@ -49,23 +49,39 @@ const flower=(x,y,r)=>`<g transform="translate(${x} ${y}) scale(${r/100}) rotate
 const leaf=(x,y,a,l,c)=>`<g transform="translate(${x} ${y}) rotate(${a}) scale(${l/100})"><path d="M0 0C20-34 62-34 100 0C62 34 20 34 0 0" fill="${c}" opacity=".93"/><path d="M4 0H90M28 0L48-17M52 0L70-13M28 0L48 17M52 0L70 13" stroke="#3f6b60" stroke-width="2" fill="none" opacity=".6"/></g>`;
 const greens=['#6f9c7e','#87ab8d','#6d94a3','#94b4bd','#54836b'];
 const vine=document.querySelector('.vine');
-// one continuous garland: up the left side, across the top, down the right side
-function drawVine(){seed=11;const w=vine.clientWidth,h=vine.clientHeight,u=Math.min(w,h,900)/400,m=22*u,c=70*u;
+// L-shaped sunflower vine: down the right side and along the bottom
+const heart='M0 0C-4-20 8-40 26-38L30-46L40-36L54-40L58-28L74-28L74-16L100 0L74 16L74 28L58 28L54 40L40 36L30 46L26 38C8 40-4 20 0 0Z';
+const vineLeaf=(x,y,a,l,c)=>`<g transform="translate(${x} ${y}) rotate(${a}) scale(${l/100})"><path d="M-22 0H4" stroke="#6f9440" stroke-width="5" fill="none"/><path d="${heart}" fill="${c}"/><path d="M2 0H88M22 0L46-26M22 0L46 26M44 0L66-20M44 0L66 20" stroke="#b9d58f" stroke-width="2" fill="none" opacity=".7"/></g>`;
+const leafGreens=['#3f7a35','#5b9a3f','#73ad4a','#346b33'];
+function drawVine(){seed=11;const w=vine.clientWidth,h=vine.clientHeight,u=Math.min(w,h,800)/400;
  vine.setAttribute('viewBox',`0 0 ${w} ${h}`);
- const d=`M${m} ${h*.7}C0 ${h*.48} ${m*2} ${h*.28} ${m} ${c}Q${m} ${m} ${c} ${m}C${w*.35} 0 ${w*.65} ${m*2} ${w-c} ${m}Q${w-m} ${m} ${w-m} ${c}C${w-m*2} ${h*.28} ${w} ${h*.48} ${w-m} ${h*.72}`;
- vine.innerHTML=`<path d="${d}" fill="none" stroke="#5f7f55" stroke-width="${4*u}" stroke-linecap="round"/>`;
- const path=vine.firstChild,len=path.getTotalLength(),at=s=>path.getPointAtLength(Math.max(0,Math.min(len,s)));
- const angle=s=>{const a=at(s-2),b=at(s+2);return Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI};
- // leaves grow from the stem, alternating sides
- let lv='',fl='';
- for(let s=0,i=0;s<len;s+=15*u,i++){const p=at(s);
-  lv+=leaf(p.x,p.y,angle(s)+(i%2?48:-48),rnd(24,34)*u,greens[i%2])}
- // flowers sit on the stem, biggest at the top right
- for(let s=14*u;s<len-8*u;){const p=at(s),near=Math.exp(-Math.hypot(w-p.x,p.y)/(170*u)),r=(13+30*near)*u;
-  for(let i=0;i<3;i++)lv+=leaf(p.x,p.y,angle(s)+i*120+rnd(20,70),r*rnd(1.35,1.6),greens[i%3]);
-  fl+=flower(p.x,p.y,r);s+=r*1.9+8*u}
- vine.innerHTML+=lv+fl}
+ const line=(d,t)=>`<path d="${d}" fill="none" stroke="#739a45" stroke-width="${t*u}" stroke-linecap="round"/>`;
+ // a thin curl; side is 1 or -1, a is the direction it grows
+ const curl=(x,y,a,k,side)=>`<path transform="translate(${x} ${y}) rotate(${a}) scale(${k*u} ${k*u*side})" d="M0 0C22-2 34-30 52-26S64-6 52-4S42-18 52-17" fill="none" stroke="#739a45" stroke-width="${1.3/k}" stroke-linecap="round"/>`;
+ const x=w-34*u,y=h-34*u;
+ const right=`M${x+6*u} ${-10*u}C${x-22*u} ${h*.2} ${x+26*u} ${h*.32} ${x} ${h*.5}S${x-26*u} ${h*.78} ${x-8*u} ${h+10*u}`;
+ const bottom=`M${x-8*u} ${y}C${w*.7} ${y+24*u} ${w*.55} ${y-24*u} ${w*.4} ${y}S${w*.14} ${y+22*u} ${-10*u} ${y-10*u}`;
+ const top=`M${x} ${40*u}C${x-50*u} ${-6*u} ${w*.6} ${36*u} ${w*.42} ${8*u}`;
+ vine.innerHTML=line(right,4.5)+line(bottom,2.6)+line(top,2);
+ const [pr,pb,pt]=vine.querySelectorAll('path');
+ let stems=line(`M${x-12*u} ${-10*u}C${x+24*u} ${h*.22} ${x-22*u} ${h*.4} ${x+10*u} ${h*.58}S${x+4*u} ${h*.85} ${x-20*u} ${h+10*u}`,2.2)
+  +line(`M${x-16*u} ${y-6*u}C${w*.66} ${y-22*u} ${w*.52} ${y+22*u} ${w*.34} ${y-4*u}S${w*.12} ${y-26*u} ${w*.04} ${y}`,1.4),lv='',tw='';
+ const along=(path,gap,size)=>{const len=path.getTotalLength();
+  for(let s=gap*u/2,i=0;s<len;s+=gap*u,i++){const p=path.getPointAtLength(s),q=path.getPointAtLength(Math.min(len,s+3)),
+    a=Math.atan2(q.y-p.y,q.x-p.x)*180/Math.PI,side=i%2?1:-1;
+   lv+=vineLeaf(p.x+rnd(-4,4)*u,p.y+rnd(-4,4)*u,a+side*rnd(55,105),size*rnd(.75,1.15)*u,leafGreens[Math.floor(rnd(0,4))]);
+   if(i%2)tw+=curl(p.x,p.y,a-side*rnd(50,100),rnd(.6,1),-side)}};
+ along(pr,27,40);along(pb,31,29);along(pt,34,24);
+ // [x, y, flower radius]: clustered down the right side and in the corner
+ const blooms=[[x-12*u,h*.13,42*u],[x-22*u,h*.13+60*u,35*u],[x-30*u,h*.57,39*u],[x-70*u,y-52*u,36*u],[x-12*u,y-6*u,31*u]];
+ let fl='';
+ blooms.forEach(([bx,by,r])=>{for(let i=0;i<3;i++)lv+=vineLeaf(bx,by,i*120+rnd(-30,70),r*rnd(1.35,1.7),leafGreens[Math.floor(rnd(0,4))]);
+  fl+=flower(bx,by,r)});
+ vine.innerHTML+=stems+tw+lv+fl}
 drawVine();addEventListener('resize',drawVine);
+// sunflowers falling on the second page
+for(let i=0;i<12;i++){const k=rnd(20,44);
+ vine.insertAdjacentHTML('beforebegin',`<svg class="fall" viewBox="-110 -110 220 220" aria-hidden="true" style="left:${(i%6+rnd(0,.8))*16}%;width:${k}px;animation-duration:${rnd(7,13)}s;animation-delay:-${rnd(0,13)}s">${flower(0,0,100)}</svg>`)}
 // sunflowers falling behind the cake
 for(let i=0;i<16;i++){const s=rnd(24,58);
  $('land').insertAdjacentHTML('afterbegin',`<svg class="fall" viewBox="-110 -110 220 220" aria-hidden="true" style="left:${(i%8+rnd(0,.8))*12.5}%;width:${s}px;animation-duration:${rnd(6,12)}s;animation-delay:-${rnd(0,12)}s">${flower(0,0,100)}</svg>`)}// ---- letters page: falling envelopes ----
@@ -110,7 +126,7 @@ function postage(name){const from=esc(name);
  <g transform="translate(226 38) scale(.17)">${flower(0,0,100)}</g>
  <g fill="none" stroke="#333" stroke-width="1.5" opacity=".65"><circle cx="170" cy="36" r="24"/><path d="M188 26q12-6 24 0t24 0t20 0M190 36q12-6 24 0t24 0t18 0M188 46q12-6 24 0t24 0t20 0"/></g>
  <g fill="#333" opacity=".8" font-family="Quicksand,sans-serif" font-weight="700" font-size="9" text-anchor="middle"><text x="170" y="34">HAPPY</text><text x="170" y="45">18TH</text></g>
- <g fill="#2b3f9e" font-family="'Cedarville Cursive',cursive"><text x="14" y="28" font-size="13"${name.length>14?' textLength="125" lengthAdjust="spacingAndGlyphs"':''}>${from}</text>
+ <g fill="#2b3f9e" font-family="'Dancing Script',cursive"><text x="14" y="28" font-size="13"${name.length>14?' textLength="125" lengthAdjust="spacingAndGlyphs"':''}>${from}</text>
  <text x="70" y="96" font-size="24">To JoJo</text><text x="88" y="125" font-size="17">Birthday Girl</text></g>`}
 function openLetter(l,from){clearTimeout(closing);opener=from;
  $('body').textContent=l.message;$('who').textContent=l.from;
