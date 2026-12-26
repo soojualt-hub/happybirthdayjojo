@@ -31,4 +31,13 @@ I love youuu, Ate Jojo! Happy 18th!
 
 Love, your little Nana. 🕊️🤍`
   },
+
+  {
+    from: "jehil",
+    message: `Happy 18th birthday jo 🎂
+
+Time flies so fast, now you're officially stepping into your debut era, eighteen is such a beautiful chapter it's the age of dreams, freedom, and figuring out who you want to be. I hope you chase every dream with courage, love fiercely, laugh loudly, and never forget how amazing you are. Always remember you don't have to have it all figured out at 18. Just enjoy the ride, take risk, and collect memories.
+ We're so proud of the woman you're becoming. Enjoy your special day, debutante you deserve all the flowers, cake, and today and beyond, don't forget that we're always by your side no matter what happen, love you always happy birthday dalagingding namon♥️♥️♥️♥️
+`
+  },
 ];
