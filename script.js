@@ -95,18 +95,28 @@ function envelope(name){const n=String(name).toUpperCase(),fit=n.length>18?' tex
  <circle cx="160" cy="34" r="4.5" fill="#1b2a66"/>
  <text x="160" y="182" text-anchor="middle" fill="#1b2a66" font-family="'EB Garamond',serif" font-size="18" letter-spacing="2"${fit}>${esc(n)}</text></svg>`}
 const drops=$('drops');
-function dropMail(){drops.innerHTML='';
- const w=innerWidth,lanes=Math.max(2,Math.min(5,Math.floor(w/200))),size=Math.min(190,w/lanes-14),
-  rows=Math.max(2,Math.ceil(letters.length/lanes)),time=Math.max(14,rows*6);
- // if there are only a few letters, each one falls more than once so the page never looks empty
- const count=letters.length?Math.max(letters.length,lanes*2):0;
- for(let i=0;i<count;i++){const l=letters[i%letters.length],lane=i%lanes,row=Math.floor(i/lanes),
-   b=document.createElement('button');
-  b.className='env';b.setAttribute('aria-label','Open letter from '+l.from);b.innerHTML=envelope(l.from);
-  b.style.cssText=`left:${(lane+.5)*100/lanes}%;width:${size}px;animation-duration:${time}s;animation-delay:-${((row+lane*.45)/rows*time)%time}s`;
-  // without motion, show each letter only once
-  if(i>=letters.length&&matchMedia('(prefers-reduced-motion:reduce)').matches)break;
-  b.onclick=()=>openLetter(l,b);drops.append(b)}}
+const random=(a,b)=>a+Math.random()*(b-a);
+// a shuffled "deck": every item comes out once, in random order, before any repeats
+function deck(items){let pile=[];return()=>{
+ if(!pile.length){pile=items.slice();
+  for(let i=pile.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pile[i],pile[j]]=[pile[j],pile[i]]}}
+ return pile.pop()}}
+const nextLetter=deck(letters);
+let nextLane,lanes,size;
+// one envelope falling once; when it lands, a new one takes its place
+function drop(start=0){const l=nextLetter(),b=document.createElement('button'),time=random(9,14);
+ b.className='env';b.setAttribute('aria-label','Open letter from '+l.from);b.innerHTML=envelope(l.from);
+ b.style.cssText=`left:${(nextLane()+random(.4,.6))*100/lanes}%;width:${size*random(.85,1)}px;animation-duration:${time}s;animation-delay:-${start*time}s;--spin:${Math.random()<.5?-360:360}deg`;
+ b.onclick=()=>openLetter(l,b);
+ b.onanimationend=()=>{b.remove();drop()};
+ drops.append(b)}
+function dropMail(){drops.innerHTML='';if(!letters.length)return;
+ const w=innerWidth;lanes=Math.max(2,Math.min(5,Math.floor(w/200)));size=Math.min(190,w/lanes-14);
+ nextLane=deck([...Array(lanes).keys()]);
+ // without motion, show each letter only once
+ if(matchMedia('(prefers-reduced-motion:reduce)').matches){letters.forEach(()=>drop());return}
+ const count=lanes*2;
+ for(let i=0;i<count;i++)drop((i+Math.random())/count)}
 // open a letter: background fades to black, then the letter fades in
 const reader=$('reader');let opener,closing;
 function postage(name){const from=esc(name);
