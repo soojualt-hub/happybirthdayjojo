@@ -49,6 +49,26 @@ const flower=(x,y,r)=>`<g transform="translate(${x} ${y}) scale(${r/100}) rotate
 const leaf=(x,y,a,l,c)=>`<g transform="translate(${x} ${y}) rotate(${a}) scale(${l/100})"><path d="M0 0C20-34 62-34 100 0C62 34 20 34 0 0" fill="${c}" opacity=".93"/><path d="M4 0H90M28 0L48-17M52 0L70-13M28 0L48 17M52 0L70 13" stroke="#3f6b60" stroke-width="2" fill="none" opacity=".6"/></g>`;
 const greens=['#6f9c7e','#87ab8d','#6d94a3','#94b4bd','#54836b'];
 const vine=document.querySelector('.vine');
+// realistic sunflowers: each design is built once (radius 100), then reused
+const real=(()=>{const r=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)];
+ const shade=(id,stops)=>`<linearGradient id="${id}" x1="0" y1="1" x2="0" y2="0">${stops.map((c,i)=>`<stop offset="${i/(stops.length-1)}" stop-color="${c}"/>`).join('')}</linearGradient>`;
+ let defs=shade('r0',['#8a4300','#d98200','#f2ab05'])+shade('r1',['#b85c00','#f7a800','#ffd21f'])+shade('r2',['#c96a00','#ffbc08','#ffe14a'])
+  +`<radialGradient id="rd"><stop offset="0" stop-color="#3b3208"/><stop offset=".55" stop-color="#2a1404"/><stop offset=".85" stop-color="#6b3208"/><stop offset="1" stop-color="#2d1403"/></radialGradient><radialGradient id="rs"><stop offset=".55" stop-color="#3a1500" stop-opacity=".75"/><stop offset="1" stop-color="#3a1500" stop-opacity="0"/></radialGradient>`;
+ // one ring of uneven, creased petals
+ const ring=(n,len,wid,fill,off)=>{let o='';for(let i=0;i<n;i++){const l=len*r(.86,1.08),w=wid*r(.8,1.2),b=r(-9,9);
+   o+=`<g transform="rotate(${i*360/n+off+r(-5,5)})"><path d="M-6-30C${-w} ${-l*.45} ${-w*.85+b/2} ${-l*.8} ${b} ${-l}C${w*.7+b/2} ${-l*.83} ${w} ${-l*.5} 6-30Z" fill="url(#${fill})" stroke="#b56a00" stroke-width=".6"/><path d="M0-36Q${b*.2-3} ${-l*.62} ${b*.85} ${-l*.91}" fill="none" stroke="#b86500" stroke-width="1.3" opacity=".55"/><path d="M4-40Q${w*.55} ${-l*.6} ${b+1} ${-l*.88}" fill="none" stroke="#fff0a0" stroke-width="1" opacity=".5"/></g>`}
+  return o};
+ // seeds in the same spiral a real sunflower grows
+ const seeds=()=>{let o='';for(let i=1;i<300;i++){const d=2.45*Math.sqrt(i),a=i*2.39996,x=(d*Math.cos(a)).toFixed(1),y=(d*Math.sin(a)).toFixed(1),out=d/42.5;
+   const c=out<.35?pick(['#5c5414','#453b0c','#2e2606']):out<.72?pick(['#4a2306','#2b1303','#5d2d08']):out<.9?pick(['#d98a0b','#b96a06','#8a4a0a']):pick(['#4e2304','#2f1502']);
+   o+=`<circle cx="${x}" cy="${y}" r="${(1.2+out*1.3).toFixed(1)}" fill="${c}"/>`}
+  return o};
+ for(let v=0;v<3;v++){const bracts=ring(17,108,13,'rg',v*9);
+  defs+=`<g id="bloom${v}">${bracts}${ring(21,101,15,'r0',v*7)}${ring(19,95,16,'r1',9+v*11)}${ring(17,79,14,'r2',v*5)}<circle r="56" fill="url(#rs)"/><circle r="43" fill="url(#rd)"/>${seeds()}</g>`}
+ defs+=shade('rg',['#2f5a22','#5d8c34','#86ad4a']);
+ document.body.insertAdjacentHTML('beforeend',`<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${defs}</defs></svg>`);
+ // tilt squashes the head a little, so the flowers don't all face straight ahead
+ return(x,y,rad,v=0,lean=0,tilt=1)=>`<g transform="translate(${x} ${y}) rotate(${lean}) scale(${rad/100} ${rad*tilt/100})"><use href="#bloom${v%3}"/></g>`})();
 // L-shaped sunflower vine: down the right side and along the bottom
 const heart='M0 0C-4-20 8-40 26-38L30-46L40-36L54-40L58-28L74-28L74-16L100 0L74 16L74 28L58 28L54 40L40 36L30 46L26 38C8 40-4 20 0 0Z';
 const vineLeaf=(x,y,a,l,c)=>`<g transform="translate(${x} ${y}) rotate(${a}) scale(${l/100})"><path d="M-22 0H4" stroke="#6f9440" stroke-width="5" fill="none"/><path d="${heart}" fill="${c}"/><path d="M2 0H88M22 0L46-26M22 0L46 26M44 0L66-20M44 0L66 20" stroke="#b9d58f" stroke-width="2" fill="none" opacity=".7"/></g>`;
@@ -75,13 +95,13 @@ function drawVine(){seed=11;const w=vine.clientWidth,h=vine.clientHeight,u=Math.
  // [x, y, flower radius]: clustered down the right side and in the corner
  const blooms=[[x-12*u,h*.13,42*u],[x-22*u,h*.13+60*u,35*u],[x-30*u,h*.57,39*u],[x-70*u,y-52*u,36*u],[x-12*u,y-6*u,31*u]];
  let fl='';
- blooms.forEach(([bx,by,r])=>{for(let i=0;i<3;i++)lv+=vineLeaf(bx,by,i*120+rnd(-30,70),r*rnd(1.35,1.7),leafGreens[Math.floor(rnd(0,4))]);
-  fl+=flower(bx,by,r)});
+ blooms.forEach(([bx,by,r],n)=>{for(let i=0;i<3;i++)lv+=vineLeaf(bx,by,i*120+rnd(-30,70),r*rnd(1.35,1.7),leafGreens[Math.floor(rnd(0,4))]);
+  fl+=real(bx,by,r*1.08,n,[-25,35,-40,12,50][n],[.9,.82,.78,.95,.86][n])});
  vine.innerHTML+=stems+tw+lv+fl}
 drawVine();addEventListener('resize',drawVine);
 // sunflowers falling on the second page
 for(let i=0;i<12;i++){const k=rnd(20,44);
- vine.insertAdjacentHTML('beforebegin',`<svg class="fall" viewBox="-110 -110 220 220" aria-hidden="true" style="left:${(i%6+rnd(0,.8))*16}%;width:${k}px;animation-duration:${rnd(7,13)}s;animation-delay:-${rnd(0,13)}s">${flower(0,0,100)}</svg>`)}
+ vine.insertAdjacentHTML('beforebegin',`<svg class="fall" viewBox="-110 -110 220 220" aria-hidden="true" style="left:${(i%6+rnd(0,.8))*16}%;width:${k}px;animation-duration:${rnd(7,13)}s;animation-delay:-${rnd(0,13)}s">${real(0,0,100,i)}</svg>`)}
 // sunflowers falling behind the cake
 for(let i=0;i<16;i++){const s=rnd(24,58);
  $('land').insertAdjacentHTML('afterbegin',`<svg class="fall" viewBox="-110 -110 220 220" aria-hidden="true" style="left:${(i%8+rnd(0,.8))*12.5}%;width:${s}px;animation-duration:${rnd(6,12)}s;animation-delay:-${rnd(0,12)}s">${flower(0,0,100)}</svg>`)}// ---- letters page: falling envelopes ----
@@ -171,3 +191,8 @@ addEventListener('keydown',e=>{if(reader.hidden)return;
 dropMail();
 let mailWidth=innerWidth; // phones fire resize while scrolling, so only redo on a width change
 addEventListener('resize',()=>{if(innerWidth!==mailWidth){mailWidth=innerWidth;dropMail()}});
+// if frame.png is in the folder, use it on the second page instead of the drawn vine
+const frameArt=new Image();
+frameArt.onload=()=>{vine.parentNode.classList.add('framed');
+ vine.insertAdjacentHTML('afterend','<div class="frame" aria-hidden="true"><i></i><i></i></div>')};
+frameArt.src='frame.png';
